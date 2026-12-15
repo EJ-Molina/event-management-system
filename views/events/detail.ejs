@@ -1,0 +1,56 @@
+<%- include('../partials/participant-shell-start', { title, currentUser, currentPath }) %>
+  <div class="container container-narrow">
+    <header class="page-heading">
+      <div>
+        <a class="back-link" href="/events">Browse events</a>
+        <h1 class="detail-title"><%= event.title %></h1>
+        <span class="status-badge status-<%= event.status.toLowerCase() %>"><%= event.status %></span>
+      </div>
+    </header>
+
+    <%- include('../partials/feedback', { message, messageType: 'success' }) %>
+
+    <div class="event-detail-grid participant-event-detail-grid">
+      <section class="content-panel event-detail-main" aria-labelledby="event-details-heading">
+        <h2 id="event-details-heading">Event details</h2>
+        <% if (event.coverImageUrl) { %>
+          <img class="event-cover-image" src="<%= event.coverImageUrl %>" alt="Cover for <%= event.title %>" loading="lazy">
+        <% } else { %>
+          <div class="event-cover-placeholder" aria-hidden="true"><%= event.category %></div>
+        <% } %>
+        <div class="event-detail-meta">
+          <div><span>Category</span><strong><%= event.category %></strong></div>
+          <div><span>Venue</span><strong><%= event.venue %></strong></div>
+          <div><span>Starts</span><strong><time datetime="<%= event.startAt.toISOString() %>"><%= event.startAt.toLocaleString() %></time></strong></div>
+          <div><span>Ends</span><strong><time datetime="<%= event.endAt.toISOString() %>"><%= event.endAt.toLocaleString() %></time></strong></div>
+          <div><span>Registration deadline</span><strong><time datetime="<%= event.registrationDeadline.toISOString() %>"><%= event.registrationDeadline.toLocaleString() %></time></strong></div>
+          <div><span>Availability</span><strong><%= Math.max(0, event.capacity - reserved) %> of <%= event.capacity %> slots</strong></div>
+        </div>
+        <h2 class="description-heading">About this event</h2>
+        <p class="event-description"><%= event.description %></p>
+        <% if (event.isCancelled) { %>
+          <div class="alert alert-danger mt-4 mb-0" role="status">
+            <strong>Event cancelled.</strong> <%= event.cancellationReason %>
+          </div>
+        <% } %>
+      </section>
+
+      <aside class="content-panel event-management-panel" aria-labelledby="registration-heading">
+        <h2 id="registration-heading">Registration</h2>
+        <% if (registration && ['pending', 'approved'].includes(registration.status)) { %>
+          <p>You are registered for this event.</p>
+          <span class="status-badge status-<%= registration.status %>"><%= registration.status %></span>
+          <a class="btn btn-outline-primary w-100 mt-3" href="/participant/registrations">View my registrations</a>
+        <% } else if (canRegister) { %>
+          <p class="panel-help">Registration requests are reviewed by an event administrator.</p>
+          <form method="post" action="/events/<%= event._id %>/register">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-primary w-100" type="submit"><%= registration ? 'Request registration again' : 'Request to register' %></button>
+          </form>
+        <% } else { %>
+          <p class="panel-help"><%= registerReason || 'Registration is currently unavailable.' %></p>
+        <% } %>
+      </aside>
+    </div>
+  </div>
+<%- include('../partials/participant-shell-end', { csrfToken }) %>

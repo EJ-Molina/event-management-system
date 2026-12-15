@@ -1,0 +1,9 @@
+    </main>
+    <%- include('./footer') %>
+  </div>
+</div>
+<% if (typeof calendarPage !== 'undefined' && calendarPage) { %>
+  <script src="/js/participant-calendar.js" defer></script>
+<% } %>
+<%- include('./logout-confirmation', { csrfToken }) %>
+<%- include('./scripts') %>

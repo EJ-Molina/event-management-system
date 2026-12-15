@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+public/uploads/events/
+.agents/skills/
+design_references/

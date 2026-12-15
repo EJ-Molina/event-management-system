@@ -1,0 +1,14 @@
+<%- include('partials/head', { title: 'Something went wrong', bodyClass: 'app-body' }) %>
+<%- include('partials/navbar') %>
+<main id="main-content" class="role-page">
+  <div class="container">
+    <section class="role-card" aria-labelledby="error-title">
+      <span class="status-badge status-cancelled">Error <%= error.status %></span>
+      <h1 id="error-title"><%= message %></h1>
+      <p class="role-card-copy">You can return to the start page or sign in again.</p>
+      <a class="btn btn-primary" href="/">Return home</a>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>
+<%- include('partials/scripts') %>

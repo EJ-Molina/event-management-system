@@ -1,0 +1,16 @@
+<%- include('../partials/head', { title, bodyClass: 'app-body' }) %>
+<%- include('../partials/navbar') %>
+<main id="main-content" class="role-page">
+  <div class="container">
+    <section class="role-card" aria-labelledby="role-title">
+      <span class="role-label"><%= roleLabel %></span>
+      <h1 id="role-title"><%= title %></h1>
+      <p class="role-card-copy">Welcome, <%= currentUser.fullName %>. Your account is ready.</p>
+      <div class="alert alert-primary mb-0" role="status">
+        This area will be completed in a later development phase.
+      </div>
+    </section>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>

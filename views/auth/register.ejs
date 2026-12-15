@@ -1,0 +1,112 @@
+<%- include('../partials/head', { title, bodyClass: 'auth-body' }) %>
+<%- include('../partials/navbar') %>
+<main id="main-content" class="auth-page">
+  <div class="container">
+    <div class="auth-layout row g-0">
+      <section class="auth-intro col-lg-5 d-flex flex-column justify-content-center" aria-labelledby="auth-intro-title">
+        <p class="auth-kicker">Event registration</p>
+        <h1 id="auth-intro-title">Find your next event.</h1>
+        <p>Discover events and manage your registrations.</p>
+      </section>
+      <section class="auth-form-column col-lg-7" aria-labelledby="register-title">
+        <div class="auth-card">
+          <p class="auth-kicker mb-2">Participant</p>
+          <h2 id="register-title">Create account</h2>
+          <%- include('../partials/feedback', { message, messageType: 'danger' }) %>
+          <form method="post" action="/auth/register" data-submitting-label="Creating account...">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="mb-3">
+              <label class="form-label" for="fullName">Full name</label>
+              <input
+                class="form-control <%= errors.fullName ? 'is-invalid' : '' %>"
+                id="fullName"
+                name="fullName"
+                type="text"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="100"
+                value="<%= values.fullName || '' %>"
+                aria-invalid="<%= errors.fullName ? 'true' : 'false' %>"
+                <% if (errors.fullName) { %>aria-describedby="fullName-error"<% } %>>
+              <% if (errors.fullName) { %>
+                <div class="invalid-feedback" id="fullName-error"><%= errors.fullName %></div>
+              <% } %>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="email">Email address</label>
+              <input
+                class="form-control <%= errors.email ? 'is-invalid' : '' %>"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                value="<%= values.email || '' %>"
+                aria-invalid="<%= errors.email ? 'true' : 'false' %>"
+                <% if (errors.email) { %>aria-describedby="email-error"<% } %>>
+              <% if (errors.email) { %>
+                <div class="invalid-feedback" id="email-error"><%= errors.email %></div>
+              <% } %>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="password">Password</label>
+              <div class="input-group">
+                <input
+                  class="form-control <%= errors.password ? 'is-invalid' : '' %>"
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                  minlength="8"
+                  aria-invalid="<%= errors.password ? 'true' : 'false' %>"
+                  aria-describedby="<%= errors.password ? 'password-error password-help' : 'password-help' %>">
+                <button
+                  class="btn btn-outline-secondary password-toggle"
+                  type="button"
+                  data-password-toggle
+                  data-target="password"
+                  aria-controls="password"
+                  aria-pressed="false">Show</button>
+              </div>
+              <% if (errors.password) { %>
+                <div class="invalid-feedback d-block" id="password-error"><%= errors.password %></div>
+              <% } %>
+              <div class="form-text" id="password-help">At least 8 characters.</div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="passwordConfirmation">Confirm password</label>
+              <div class="input-group">
+                <input
+                  class="form-control <%= errors.passwordConfirmation ? 'is-invalid' : '' %>"
+                  id="passwordConfirmation"
+                  name="passwordConfirmation"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                  minlength="8"
+                  aria-invalid="<%= errors.passwordConfirmation ? 'true' : 'false' %>"
+                  <% if (errors.passwordConfirmation) { %>aria-describedby="passwordConfirmation-error"<% } %>>
+                <button
+                  class="btn btn-outline-secondary password-toggle"
+                  type="button"
+                  data-password-toggle
+                  data-target="passwordConfirmation"
+                  aria-controls="passwordConfirmation"
+                  aria-pressed="false">Show</button>
+              </div>
+              <% if (errors.passwordConfirmation) { %>
+                <div class="invalid-feedback d-block" id="passwordConfirmation-error"><%= errors.passwordConfirmation %></div>
+              <% } %>
+            </div>
+            <button class="btn btn-primary auth-submit" type="submit">Create account</button>
+          </form>
+          <p class="auth-switch">Already registered? <a href="/auth/login">Log in</a></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>

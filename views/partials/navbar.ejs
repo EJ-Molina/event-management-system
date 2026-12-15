@@ -1,0 +1,44 @@
+    <nav class="navbar navbar-expand-lg app-navbar" aria-label="Main navigation">
+      <div class="container">
+        <a class="navbar-brand brand-lockup" href="/">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span>Event Portal</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavigation">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 py-3 py-lg-0">
+            <% if (currentUser) { %>
+              <li class="nav-item">
+                <a class="nav-link <%= currentPath.startsWith('/admin/dashboard') || currentPath === '/participant' ? 'active' : '' %>" href="<%= currentUser.role === 'admin' ? '/admin/dashboard' : '/participant' %>">Home</a>
+              </li>
+              <% if (currentUser.role === 'admin') { %>
+                <li class="nav-item">
+                  <a class="nav-link <%= currentPath.startsWith('/admin/events') ? 'active' : '' %>" href="/admin/events">Events</a>
+                </li>
+              <% } else { %>
+                <li class="nav-item">
+                  <a class="nav-link <%= currentPath.startsWith('/events') ? 'active' : '' %>" href="/events">Browse events</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link <%= currentPath.startsWith('/participant/registrations') ? 'active' : '' %>" href="/participant/registrations">My registrations</a>
+                </li>
+              <% } %>
+              <li class="nav-item">
+                <span class="nav-account"><%= currentUser.fullName %><span class="nav-account-role"><%= currentUser.role %></span></span>
+              </li>
+              <li class="nav-item">
+                <form method="post" action="/auth/logout">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="btn btn-outline-primary btn-sm nav-logout" type="submit">Log out</button>
+                </form>
+              </li>
+            <% } else { %>
+              <li class="nav-item"><a class="nav-link" href="/auth/login">Log in</a></li>
+              <li class="nav-item"><a class="btn btn-primary btn-sm nav-join" href="/auth/register">Create account</a></li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+    </nav>

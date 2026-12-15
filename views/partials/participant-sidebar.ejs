@@ -1,0 +1,22 @@
+<aside class="participant-sidebar" aria-label="Participant sidebar">
+  <a class="participant-sidebar-brand" href="/participant">
+    <span class="brand-mark" aria-hidden="true">E</span>
+    <span>Event Portal</span>
+  </a>
+
+  <nav class="participant-sidebar-nav" aria-label="Participant navigation">
+    <a class="participant-sidebar-link <%= currentPath === '/participant' ? 'active' : '' %>" href="/participant" <% if (currentPath === '/participant') { %>aria-current="page"<% } %>>Dashboard</a>
+    <a class="participant-sidebar-link <%= currentPath.startsWith('/events') ? 'active' : '' %>" href="/events" <% if (currentPath.startsWith('/events')) { %>aria-current="page"<% } %>>Browse events</a>
+    <a class="participant-sidebar-link <%= currentPath.startsWith('/participant/registrations') ? 'active' : '' %>" href="/participant/registrations" <% if (currentPath.startsWith('/participant/registrations')) { %>aria-current="page"<% } %>>My registrations</a>
+  </nav>
+
+  <div class="participant-sidebar-account">
+    <div class="participant-sidebar-user">
+      <strong><%= currentUser.fullName %></strong>
+      <span>Participant</span>
+    </div>
+    <button class="btn btn-outline-primary w-100" type="button" data-bs-toggle="modal" data-bs-target="#logoutConfirmModal">
+      Log out
+    </button>
+  </div>
+</aside>

@@ -1,0 +1,84 @@
+<%- include('../partials/admin-shell-start', { title }) %>
+  <div class="container container-narrow">
+    <header class="page-heading">
+      <div>
+        <p class="page-eyebrow">Event management</p>
+        <h1><%= isEditing ? 'Edit event' : 'Create event' %></h1>
+        <p class="page-subtitle">Enter the event details and registration limits.</p>
+      </div>
+      <a class="btn btn-outline-primary" href="/admin/events">Back to events</a>
+    </header>
+
+    <section class="content-panel form-panel">
+      <%- include('../partials/feedback', { message, messageType: 'danger' }) %>
+      <form
+        method="post"
+        enctype="multipart/form-data"
+        action="<%= isEditing ? `/admin/events/${eventId}/edit` : '/admin/events' %>"
+        data-event-form
+        data-submitting-label="Saving event...">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% ['startAt', 'endAt', 'registrationDeadline'].forEach((field) => { %>
+          <input type="hidden" name="<%= field %>TimezoneOffset" value="<%= values[`${field}TimezoneOffset`] || '0' %>" data-timezone-offset-for="<%= field %>">
+        <% }); %>
+
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="title">Event title</label>
+            <input class="form-control <%= errors.title ? 'is-invalid' : '' %>" id="title" name="title" type="text" required minlength="3" maxlength="150" value="<%= values.title %>" aria-invalid="<%= errors.title ? 'true' : 'false' %>" <%= errors.title ? 'aria-describedby="title-error"' : '' %>>
+            <% if (errors.title) { %><div class="invalid-feedback" id="title-error"><%= errors.title %></div><% } %>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="category">Category</label>
+            <input class="form-control <%= errors.category ? 'is-invalid' : '' %>" id="category" name="category" type="text" required maxlength="50" value="<%= values.category %>" aria-invalid="<%= errors.category ? 'true' : 'false' %>" <%= errors.category ? 'aria-describedby="category-error"' : '' %>>
+            <% if (errors.category) { %><div class="invalid-feedback" id="category-error"><%= errors.category %></div><% } %>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="venue">Venue or location</label>
+            <input class="form-control <%= errors.venue ? 'is-invalid' : '' %>" id="venue" name="venue" type="text" required maxlength="200" value="<%= values.venue %>" aria-invalid="<%= errors.venue ? 'true' : 'false' %>" <%= errors.venue ? 'aria-describedby="venue-error"' : '' %>>
+            <% if (errors.venue) { %><div class="invalid-feedback" id="venue-error"><%= errors.venue %></div><% } %>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control <%= errors.description ? 'is-invalid' : '' %>" id="description" name="description" rows="5" required maxlength="10000" aria-invalid="<%= errors.description ? 'true' : 'false' %>" <%= errors.description ? 'aria-describedby="description-error"' : '' %>><%= values.description %></textarea>
+            <% if (errors.description) { %><div class="invalid-feedback" id="description-error"><%= errors.description %></div><% } %>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="coverImage">Cover image <span class="form-label-optional">Optional</span></label>
+            <% if (isEditing && values.coverImageUrl) { %>
+              <img class="event-cover-image mb-3" src="<%= values.coverImageUrl %>" alt="Current event cover image">
+            <% } %>
+            <input class="form-control <%= errors.coverImageUrl ? 'is-invalid' : '' %>" id="coverImage" name="coverImage" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-invalid="<%= errors.coverImageUrl ? 'true' : 'false' %>" <%= errors.coverImageUrl ? 'aria-describedby="coverImage-error"' : '' %>>
+            <div class="form-text">PNG, JPG, or WebP. Maximum file size: 5 MB.<%= isEditing && values.coverImageUrl ? ' Leave empty to keep the current image.' : '' %></div>
+            <% if (errors.coverImageUrl) { %><div class="invalid-feedback" id="coverImage-error"><%= errors.coverImageUrl %></div><% } %>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="startAt">Starts</label>
+            <input class="form-control <%= errors.startAt ? 'is-invalid' : '' %>" id="startAt" name="startAt" type="datetime-local" required value="<%= values.startAt %>" data-event-local-time data-utc-value="<%= utcValues.startAt || '' %>" aria-invalid="<%= errors.startAt ? 'true' : 'false' %>" <%= errors.startAt ? 'aria-describedby="startAt-error"' : '' %>>
+            <% if (errors.startAt) { %><div class="invalid-feedback" id="startAt-error"><%= errors.startAt %></div><% } %>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="endAt">Ends</label>
+            <input class="form-control <%= errors.endAt ? 'is-invalid' : '' %>" id="endAt" name="endAt" type="datetime-local" required value="<%= values.endAt %>" data-event-local-time data-utc-value="<%= utcValues.endAt || '' %>" aria-invalid="<%= errors.endAt ? 'true' : 'false' %>" <%= errors.endAt ? 'aria-describedby="endAt-error"' : '' %>>
+            <% if (errors.endAt) { %><div class="invalid-feedback" id="endAt-error"><%= errors.endAt %></div><% } %>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="registrationDeadline">Registration deadline</label>
+            <input class="form-control <%= errors.registrationDeadline ? 'is-invalid' : '' %>" id="registrationDeadline" name="registrationDeadline" type="datetime-local" required value="<%= values.registrationDeadline %>" data-event-local-time data-utc-value="<%= utcValues.registrationDeadline || '' %>" aria-invalid="<%= errors.registrationDeadline ? 'true' : 'false' %>" <%= errors.registrationDeadline ? 'aria-describedby="registrationDeadline-error"' : '' %>>
+            <% if (errors.registrationDeadline) { %><div class="invalid-feedback" id="registrationDeadline-error"><%= errors.registrationDeadline %></div><% } %>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="capacity">Maximum participants</label>
+            <input class="form-control <%= errors.capacity ? 'is-invalid' : '' %>" id="capacity" name="capacity" type="number" min="1" step="1" required value="<%= values.capacity %>" aria-invalid="<%= errors.capacity ? 'true' : 'false' %>" <%= errors.capacity ? 'aria-describedby="capacity-error"' : '' %>>
+            <% if (errors.capacity) { %><div class="invalid-feedback" id="capacity-error"><%= errors.capacity %></div><% } %>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-outline-primary" href="/admin/events">Cancel</a>
+          <button class="btn btn-primary" type="submit"><%= isEditing ? 'Save changes' : 'Create event' %></button>
+        </div>
+      </form>
+    </section>
+  </div>
+<%- include('../partials/admin-shell-end') %>

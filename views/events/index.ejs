@@ -1,0 +1,61 @@
+<%- include('../partials/participant-shell-start', { title, currentUser, currentPath }) %>
+  <div class="container">
+    <header class="page-heading">
+      <div>
+        <p class="page-eyebrow">Discover</p>
+        <h1>Browse events</h1>
+        <p class="page-subtitle">Find an event and send a registration request.</p>
+      </div>
+    </header>
+
+    <section class="content-panel">
+      <form class="event-filters row g-3" method="get" action="/events" role="search">
+        <div class="col-12 col-md-6">
+          <label class="visually-hidden" for="eventSearch">Search events</label>
+          <input class="form-control" id="eventSearch" name="search" type="search" maxlength="100" placeholder="Search event titles" value="<%= filters.search %>">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="visually-hidden" for="eventCategory">Category</label>
+          <select class="form-select" id="eventCategory" name="category">
+            <option value="">All categories</option>
+            <% categories.forEach((category) => { %>
+              <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-12 col-md-2 d-grid">
+          <button class="btn btn-outline-primary" type="submit">Search</button>
+        </div>
+      </form>
+
+      <% if (events.length) { %>
+        <div class="participant-event-grid">
+          <% events.forEach((event) => { %>
+            <article class="participant-event-card">
+              <% if (event.coverImageUrl) { %>
+                <img class="participant-event-image" src="<%= event.coverImageUrl %>" alt="" loading="lazy">
+              <% } else { %>
+                <div class="participant-event-image-placeholder" aria-hidden="true"><%= event.category %></div>
+              <% } %>
+              <div class="participant-event-content">
+                <div class="participant-event-heading">
+                  <span class="status-badge status-<%= event.status.toLowerCase() %>"><%= event.status %></span>
+                  <span class="event-table-meta"><%= event.category %></span>
+                </div>
+                <h2><a href="/events/<%= event._id %>"><%= event.title %></a></h2>
+                <p class="participant-event-meta"><%= event.venue %></p>
+                <time class="participant-event-meta" datetime="<%= event.startAt.toISOString() %>"><%= event.startAt.toLocaleString() %></time>
+                <a class="btn btn-outline-primary w-100 mt-3" href="/events/<%= event._id %>">View event</a>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <h2>No events found</h2>
+          <p>Try changing your search or category.</p>
+        </div>
+      <% } %>
+    </section>
+  </div>
+<%- include('../partials/participant-shell-end', { csrfToken }) %>

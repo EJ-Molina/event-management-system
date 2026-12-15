@@ -1,0 +1,71 @@
+<%- include('../partials/admin-shell-start', { title }) %>
+  <div class="container container-narrow">
+    <header class="page-heading">
+      <div>
+        <a class="back-link" href="/admin/events">Back to events</a>
+        <h1 class="detail-title"><%= event.title %></h1>
+        <span class="status-badge status-<%= event.status.toLowerCase() %>"><%= event.status %></span>
+      </div>
+      <a class="btn btn-outline-primary" href="/admin/events/<%= event._id %>/edit">Edit event</a>
+    </header>
+
+    <%- include('../partials/feedback', { message, messageType: reasonError ? 'danger' : 'success' }) %>
+
+    <div class="event-detail-grid">
+      <section class="content-panel event-detail-main" aria-labelledby="details-heading">
+        <h2 id="details-heading">Event details</h2>
+        <% if (event.coverImageUrl) { %>
+          <img class="event-cover-image" src="<%= event.coverImageUrl %>" alt="Cover for <%= event.title %>" loading="lazy" referrerpolicy="no-referrer">
+        <% } else { %>
+          <div class="event-cover-placeholder" aria-hidden="true"><%= event.category %></div>
+        <% } %>
+        <div class="event-detail-meta">
+          <div><span>Category</span><strong><%= event.category %></strong></div>
+          <div><span>Venue</span><strong><%= event.venue %></strong></div>
+          <div><span>Starts</span><strong><time datetime="<%= event.startAt.toISOString() %>"><%= event.startAt.toLocaleString() %></time></strong></div>
+          <div><span>Ends</span><strong><time datetime="<%= event.endAt.toISOString() %>"><%= event.endAt.toLocaleString() %></time></strong></div>
+          <div><span>Registration deadline</span><strong><time datetime="<%= event.registrationDeadline.toISOString() %>"><%= event.registrationDeadline.toLocaleString() %></time></strong></div>
+          <div><span>Organizer</span><strong><%= event.createdBy ? event.createdBy.fullName : 'Administrator' %></strong></div>
+        </div>
+        <h2 class="description-heading">Description</h2>
+        <p class="event-description"><%= event.description %></p>
+        <% if (event.isCancelled) { %>
+          <div class="alert alert-danger mt-4 mb-0" role="status">
+            <strong>Cancellation reason:</strong> <%= event.cancellationReason %>
+          </div>
+        <% } %>
+      </section>
+
+      <aside class="content-panel event-management-panel" aria-labelledby="capacity-heading">
+        <h2 id="capacity-heading">Registration capacity</h2>
+        <p class="capacity-count"><strong><%= registrationCounts.reserved %></strong> <span>of <%= event.capacity %> slots reserved</span></p>
+        <p class="capacity-history"><%= registrationCounts.total %> registration records in total</p>
+        <a class="btn btn-outline-primary w-100" href="/admin/events/<%= event._id %>/registrations">Review registrations</a>
+        <% if (!event.isCancelled) { %>
+          <hr>
+          <h3>Cancel event</h3>
+          <p class="panel-help">Cancellation prevents new registrations and keeps existing records.</p>
+          <form method="post" action="/admin/events/<%= event._id %>/cancel" data-confirm="Cancel this event? Existing registrations will be preserved.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="form-label" for="cancellationReason">Reason</label>
+            <textarea class="form-control <%= reasonError ? 'is-invalid' : '' %>" id="cancellationReason" name="cancellationReason" rows="3" maxlength="500" required <%= reasonError ? 'aria-describedby="cancellationReason-error"' : '' %>><%= cancellationReason %></textarea>
+            <% if (reasonError) { %><div class="invalid-feedback"><%= reasonError %></div><% } %>
+            <button class="btn btn-outline-danger w-100 mt-3" type="submit">Cancel event</button>
+          </form>
+        <% } %>
+
+        <hr>
+        <h3>Delete event</h3>
+        <% if (registrationCounts.total) { %>
+          <p class="panel-help">This event has registration history and cannot be deleted. Cancel it instead.</p>
+        <% } else { %>
+          <p class="panel-help">Only events with no registration records can be deleted.</p>
+          <form method="post" action="/admin/events/<%= event._id %>/delete" data-confirm="Permanently delete this event? This cannot be undone.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-outline-danger w-100" type="submit">Delete event</button>
+          </form>
+        <% } %>
+      </aside>
+    </div>
+  </div>
+<%- include('../partials/admin-shell-end') %>

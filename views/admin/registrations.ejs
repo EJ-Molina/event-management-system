@@ -1,0 +1,62 @@
+<%- include('../partials/admin-shell-start', { title }) %>
+  <div class="container">
+    <header class="page-heading">
+      <div>
+        <a class="back-link" href="/admin/events/<%= event._id %>">Back to event</a>
+        <h1>Registrations</h1>
+        <p class="page-subtitle"><%= event.title %></p>
+      </div>
+      <span class="status-badge status-<%= event.status.toLowerCase() %>"><%= event.status %></span>
+    </header>
+
+    <%- include('../partials/feedback', { message, messageType }) %>
+
+    <section class="summary-grid registration-summary-grid" aria-label="Registration counts">
+      <article class="summary-card"><span class="summary-label">Pending</span><strong class="summary-value"><%= counts.pending %></strong></article>
+      <article class="summary-card"><span class="summary-label">Approved</span><strong class="summary-value"><%= counts.approved %></strong></article>
+      <article class="summary-card"><span class="summary-label">Reserved slots</span><strong class="summary-value"><%= counts.reserved %> / <%= event.capacity %></strong></article>
+    </section>
+
+    <section class="content-panel">
+      <% if (registrations.length) { %>
+        <div class="table-responsive event-table-wrap">
+          <table class="table align-middle event-table registration-table">
+            <thead>
+              <tr><th scope="col">Participant</th><th scope="col">Requested</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              <% registrations.forEach((registration) => { %>
+                <tr>
+                  <td><strong><%= registration.participant ? registration.participant.fullName : 'Account unavailable' %></strong><span class="event-table-meta"><%= registration.participant ? registration.participant.email : '' %></span></td>
+                  <td><time datetime="<%= registration.registeredAt.toISOString() %>"><%= registration.registeredAt.toLocaleString() %></time></td>
+                  <td><span class="status-badge status-<%= registration.status %>"><%= registration.status %></span></td>
+                  <td class="registration-actions">
+                    <% if (registration.status === 'pending') { %>
+                      <div class="registration-action-group">
+                        <% if (!event.isCancelled && new Date(event.startAt) > new Date()) { %>
+                          <form method="post" action="/admin/registrations/<%= registration._id %>/approve">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+                          </form>
+                        <% } %>
+                        <form method="post" action="/admin/registrations/<%= registration._id %>/reject" data-confirm="Reject this registration request?">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+                        </form>
+                      </div>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <h2>No registration requests</h2>
+          <p>Participant requests for this event will appear here.</p>
+        </div>
+      <% } %>
+    </section>
+  </div>
+<%- include('../partials/admin-shell-end') %>

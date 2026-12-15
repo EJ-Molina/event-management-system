@@ -1,0 +1,100 @@
+<%- include('../partials/admin-shell-start', { title }) %>
+  <div class="container">
+    <header class="page-heading">
+      <div>
+        <p class="page-eyebrow">Administration</p>
+        <h1>Manage events</h1>
+        <p class="page-subtitle">Create events and keep their details up to date.</p>
+      </div>
+      <a class="btn btn-primary" href="/admin/events/new">Create event</a>
+    </header>
+
+    <%- include('../partials/feedback', { message, messageType: 'success' }) %>
+
+    <nav class="event-filter-tabs" aria-label="Filter events by status">
+      <% filterLinks.forEach((option) => { %>
+        <a
+          class="event-filter-tab <%= option.active ? 'active' : '' %>"
+          href="<%= option.href %>"
+          <%= option.active ? 'aria-current="page"' : '' %>><%= option.label %></a>
+      <% }); %>
+    </nav>
+
+    <section aria-label="Event results">
+      <div class="content-panel admin-event-filters-panel">
+        <form class="event-filters row g-3 align-items-end" method="get" action="/admin/events">
+          <input type="hidden" name="filter" value="<%= filters.filter %>">
+          <div class="col-12 col-md-5">
+            <label class="form-label" for="search">Search title</label>
+            <input class="form-control" id="search" name="search" type="search" value="<%= filters.search %>" placeholder="Search events">
+          </div>
+          <div class="col-12 col-sm-6 col-md-3">
+            <label class="form-label" for="category">Category</label>
+            <select class="form-select" id="category" name="category">
+              <option value="">All categories</option>
+              <% categories.forEach((category) => { %>
+                <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-md-2">
+            <label class="form-label" for="sort">Sort by</label>
+            <select class="form-select" id="sort" name="sort">
+              <option value="date-asc" <%= filters.sort === 'date-asc' ? 'selected' : '' %>>Date: earliest</option>
+              <option value="date-desc" <%= filters.sort === 'date-desc' ? 'selected' : '' %>>Date: latest</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-2">
+            <button class="btn btn-outline-primary w-100" type="submit">Apply filters</button>
+          </div>
+        </form>
+      </div>
+      <% if (events.length) { %>
+        <div class="admin-event-grid">
+          <% events.forEach((event) => { %>
+            <% const capacityPercent = Math.min(100, Math.round((event.registrationCounts.reserved / event.capacity) * 100)); %>
+            <article class="admin-event-card">
+              <div class="admin-event-card-heading">
+                <div class="admin-event-card-media">
+                <% if (event.coverImageUrl) { %>
+                  <img class="admin-event-cover" src="<%= event.coverImageUrl %>" alt="" loading="lazy">
+                <% } else { %>
+                  <div class="admin-event-cover-placeholder"><span><%= event.category %></span></div>
+                <% } %>
+                </div>
+                <div class="admin-event-card-heading-info">
+                  <span class="admin-event-category"><%= event.category %></span>
+                  <span class="status-badge status-<%= event.status.toLowerCase() %>"><%= event.status %></span>
+                  <a class="admin-event-more-link" href="/admin/events/<%= event._id %>">More details <span aria-hidden="true">›</span></a>
+                </div>
+              </div>
+              <div class="admin-event-card-content">
+                <h2><a href="/admin/events/<%= event._id %>"><%= event.title %></a></h2>
+                <p class="admin-event-description"><%= event.description %></p>
+                <div class="admin-event-meta">
+                  <span><strong>Venue</strong><%= event.venue %></span>
+                  <span><strong>Date</strong><time datetime="<%= event.startAt.toISOString() %>"><%= event.startAt.toLocaleString() %></time></span>
+                </div>
+                <div class="admin-event-capacity">
+                  <div><strong>Reserved</strong><span><%= event.registrationCounts.reserved %> / <%= event.capacity %></span></div>
+                  <div class="admin-capacity-track" role="progressbar" aria-label="Event capacity reserved" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= capacityPercent %>">
+                    <span style="width: <%= capacityPercent %>%"></span>
+                  </div>
+                </div>
+                <div class="admin-event-card-actions">
+                  <a class="btn btn-primary" href="/admin/events/<%= event._id %>/registrations">Manage registrations</a>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="content-panel empty-state">
+          <h2>No matching events</h2>
+          <p>Try changing your search or filters, or create a new event.</p>
+          <a class="btn btn-primary btn-sm" href="/admin/events/new">Create event</a>
+        </div>
+      <% } %>
+    </section>
+  </div>
+<%- include('../partials/admin-shell-end') %>

@@ -1,0 +1,67 @@
+<%- include('../partials/head', { title, bodyClass: 'auth-body' }) %>
+<%- include('../partials/navbar') %>
+<main id="main-content" class="auth-page">
+  <div class="container">
+    <div class="auth-layout row g-0">
+      <section class="auth-intro col-lg-5 d-flex flex-column justify-content-center" aria-labelledby="auth-intro-title">
+        <p class="auth-kicker">Event registration</p>
+        <h1 id="auth-intro-title">Make plans. Meet people.</h1>
+        <p>Discover events and keep your registrations in one place.</p>
+      </section>
+      <section class="auth-form-column col-lg-7" aria-labelledby="login-title">
+        <div class="auth-card">
+          <p class="auth-kicker mb-2">Welcome back</p>
+          <h2 id="login-title">Log in</h2>
+          <%- include('../partials/feedback', { message, messageType: 'danger' }) %>
+          <form method="post" action="/auth/login" data-submitting-label="Logging in...">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="mb-3">
+              <label class="form-label" for="email">Email address</label>
+              <input
+                class="form-control <%= errors.email ? 'is-invalid' : '' %>"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                value="<%= email %>"
+                aria-invalid="<%= errors.email ? 'true' : 'false' %>"
+                <% if (errors.email) { %>aria-describedby="email-error"<% } %>>
+              <% if (errors.email) { %>
+                <div class="invalid-feedback" id="email-error"><%= errors.email %></div>
+              <% } %>
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="password">Password</label>
+              <div class="input-group">
+                <input
+                  class="form-control <%= errors.password ? 'is-invalid' : '' %>"
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  aria-invalid="<%= errors.password ? 'true' : 'false' %>"
+                  <% if (errors.password) { %>aria-describedby="password-error"<% } %>>
+                <button
+                  class="btn btn-outline-secondary password-toggle"
+                  type="button"
+                  data-password-toggle
+                  data-target="password"
+                  aria-controls="password"
+                  aria-pressed="false">Show</button>
+              </div>
+              <% if (errors.password) { %>
+                <div class="invalid-feedback d-block" id="password-error"><%= errors.password %></div>
+              <% } %>
+            </div>
+            <button class="btn btn-primary auth-submit" type="submit">Log in</button>
+          </form>
+          <p class="auth-switch">New participant? <a href="/auth/register">Create an account</a></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>

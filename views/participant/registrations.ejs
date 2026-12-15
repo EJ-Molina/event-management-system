@@ -1,0 +1,53 @@
+<%- include('../partials/participant-shell-start', { title, currentUser, currentPath }) %>
+  <div class="container">
+    <header class="page-heading">
+      <div>
+        <p class="page-eyebrow">Participant area</p>
+        <h1>My registrations</h1>
+        <p class="page-subtitle">Review your requests and registration history.</p>
+      </div>
+      <a class="btn btn-primary" href="/events">Browse events</a>
+    </header>
+
+    <%- include('../partials/feedback', { message, messageType: messageType || 'success' }) %>
+
+    <section class="content-panel">
+      <% if (registrations.length) { %>
+        <div class="table-responsive event-table-wrap">
+          <table class="table align-middle event-table registration-table">
+            <thead>
+              <tr><th scope="col">Event</th><th scope="col">Event date</th><th scope="col">Requested</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              <% registrations.forEach((registration) => { %>
+                <tr>
+                  <td>
+                    <a class="event-title-link" href="/events/<%= registration.event._id %>"><%= registration.event.title %></a>
+                    <span class="event-table-meta"><%= registration.event.category %> · <%= registration.event.venue %></span>
+                  </td>
+                  <td><time datetime="<%= registration.event.startAt.toISOString() %>"><%= registration.event.startAt.toLocaleString() %></time></td>
+                  <td><time datetime="<%= registration.registeredAt.toISOString() %>"><%= registration.registeredAt.toLocaleDateString() %></time></td>
+                  <td><span class="status-badge status-<%= registration.status %>"><%= registration.status %></span></td>
+                  <td class="registration-actions">
+                    <% if (['pending', 'approved'].includes(registration.status) && new Date(registration.event.startAt) > new Date()) { %>
+                      <form method="post" action="/participant/registrations/<%= registration._id %>/cancel" data-confirm="Cancel your registration for this event?">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <h2>No registrations yet</h2>
+          <p>Your event registration requests will appear here.</p>
+          <a class="btn btn-primary btn-sm" href="/events">Browse events</a>
+        </div>
+      <% } %>
+    </section>
+  </div>
+<%- include('../partials/participant-shell-end', { csrfToken }) %>

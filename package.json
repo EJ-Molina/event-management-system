@@ -1,0 +1,36 @@
+{
+  "name": "event-management-system",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node ./bin/www",
+    "dev": "node ./bin/www",
+    "test:phase3": "node ./scripts/testPhase3.js",
+    "test:phase4": "node ./scripts/testPhase4.js",
+    "test:phase6": "node ./scripts/testPhase6.js",
+    "test:phase7": "node ./scripts/testPhase7.js",
+    "test:phase8": "node ./scripts/testPhase8.js",
+    "test:deployment": "node ./scripts/testDeployment.js",
+    "test": "npm run test:phase3 && npm run test:phase4 && npm run test:phase6 && npm run test:phase7 && npm run test:phase8 && npm run test:deployment",
+    "seed:admin": "node ./scripts/seedAdmin.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "bootstrap": "^5.3.9",
+    "connect-mongo": "^6.0.0",
+    "cookie-parser": "~1.4.4",
+    "debug": "~2.6.9",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "http-errors": "~1.6.3",
+    "multer": "^2.0.2",
+    "mongoose": "^9.13.4",
+    "morgan": "^1.12.1"
+  }
+}

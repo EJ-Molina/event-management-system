@@ -1,0 +1,23 @@
+<aside class="admin-sidebar" aria-label="Admin sidebar">
+  <a class="admin-sidebar-brand" href="/admin/dashboard">
+    <span class="brand-mark" aria-hidden="true">E</span>
+    <span>Event Portal</span>
+  </a>
+
+  <nav class="admin-sidebar-nav" aria-label="Admin navigation">
+    <a class="admin-sidebar-link <%= currentPath.startsWith('/admin/dashboard') ? 'active' : '' %>" href="/admin/dashboard" <%= currentPath.startsWith('/admin/dashboard') ? 'aria-current="page"' : '' %>>Dashboard</a>
+    <a class="admin-sidebar-link <%= currentPath.startsWith('/admin/events') ? 'active' : '' %>" href="/admin/events" <%= currentPath.startsWith('/admin/events') ? 'aria-current="page"' : '' %>>Events</a>
+  </nav>
+
+  <a class="btn btn-primary admin-sidebar-create" href="/admin/events/new">Create event</a>
+
+  <div class="admin-sidebar-account">
+    <div class="admin-sidebar-user">
+      <strong><%= currentUser.fullName %></strong>
+      <span>Administrator</span>
+    </div>
+    <button class="btn btn-outline-primary w-100" type="button" data-bs-toggle="modal" data-bs-target="#logoutConfirmModal">
+      Log out
+    </button>
+  </div>
+</aside>
