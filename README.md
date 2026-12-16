@@ -1,7 +1,6 @@
 # Event Registration System
 
-> **Project status:** The application and automated test suite are implemented and tested locally. It has not yet been published to GitHub or deployed to Render. The repository and live application URLs, along with disposable demo accounts, must be added after those are actually created.
-
+>
 ## 1. Project Overview
 
 The Event Registration System is a web application for publishing events and managing participant registrations. Administrators can create and maintain event listings, manage event capacity, and review registration requests. Participants can discover events, request or cancel registrations, and review their personal schedule.
@@ -52,8 +51,8 @@ The following features are present in the application and covered by the project
 | connect-mongo | Stores sessions in MongoDB. |
 | bcryptjs | One-way password hashing and password verification. |
 | AES-256-GCM with Node.js Crypto | **Not implemented.** There is no AES encryption/decryption code or encryption-key environment variable in the current application. |
-| Git and GitHub | Intended source control and repository hosting; no Git remote is configured in the current workspace yet. |
-| Render | Intended hosting provider; the application has not been deployed there yet. |
+| Git and GitHub | Source control and repository hosting. The project is published at [EJ-Molina/event-management-system](https://github.com/EJ-Molina/event-management-system). |
+| Render | Web application hosting. The deployed service is available at [event-management-system-zhtu.onrender.com](https://event-management-system-zhtu.onrender.com). |
 
 Node.js's built-in `crypto` module is used for CSRF tokens and unique upload filenames. This is not field encryption.
 
@@ -81,24 +80,24 @@ Node.js's built-in `crypto` module is used for CSRF tokens and unique upload fil
 - npm (included with Node.js).
 - Git, if cloning the project from GitHub.
 - A MongoDB Atlas account and database, or a local MongoDB instance for local development.
-- A GitHub account and Render account when publishing and deploying.
+- Access to the GitHub repository and a Render account if you need to manage the deployment.
 
 ## 6. Installation and Setup Guide
 
 ### 1. Obtain the source
 
-The current workspace does not have a configured Git remote, so a verified GitHub clone URL is not available yet. After the project is pushed to GitHub, clone it with the repository URL supplied by GitHub:
+Clone the published repository:
 
 ```powershell
-git clone <GitHub-repository-URL>
+git clone https://github.com/EJ-Molina/event-management-system.git
 ```
 
 ### 2. Navigate to the project
 
-Use the directory created by the clone command. For example, if it is named `event_management_system`:
+Enter the cloned project directory:
 
 ```powershell
-cd event_management_system
+cd event-management-system
 ```
 
 ### 3. Install dependencies
@@ -115,7 +114,7 @@ In PowerShell:
 Copy-Item .env.example .env
 ```
 
-Do not commit `.env`. The `.gitignore` excludes environment files while allowing `.env.example`.
+If `.env` already exists, edit it instead of overwriting it. Do not commit `.env`; `.gitignore` excludes environment files while allowing `.env.example`.
 
 ### 5. Configure MongoDB
 
@@ -164,6 +163,8 @@ npm start
 ```
 
 The app uses `PORT` when set and otherwise listens on port `3000`. Once started, open `http://localhost:3000`. The `/health` endpoint is available at `http://localhost:3000/health`.
+
+The deployed Render service is on the free plan. Uploaded event images are currently stored on Render's ephemeral filesystem and may be lost after a restart or redeploy. See [Uploaded images disappear after deployment](#uploaded-images-disappear-after-deployment) before relying on uploaded images in production.
 
 ## 7. Environment Variables
 
@@ -240,21 +241,22 @@ Each registration refers to one participant and one event. Each event refers to 
 
 ## 10. Test Accounts
 
-No disposable demonstration accounts are intentionally provisioned by this source tree, and the application has not been deployed with verified demo credentials. Therefore, this README does not publish login credentials.
+No disposable public demonstration accounts or login credentials are documented. Do not publish personal or production credentials as test accounts.
 
 To create accounts for a demonstration:
 
 - Create an administrator using the `ADMIN_*` variables and `npm run seed:admin`.
 - Create a participant through the application's participant registration page.
 
-Do not use personal or production credentials as demonstration accounts.
+If the academic submission requires working demonstration logins, provision dedicated disposable accounts and document only those accounts' credentials. Verify the accounts on the deployed application before publishing them.
 
 ## 11. Deployed Application and Repository
 
-- **Render application:** Not deployed yet. There is no verified live application URL.
-- **GitHub repository:** No Git remote is configured in the current workspace, so a verified repository URL is not available.
+- **Render application:** [https://event-management-system-zhtu.onrender.com](https://event-management-system-zhtu.onrender.com)
+- **Health endpoint:** [https://event-management-system-zhtu.onrender.com/health](https://event-management-system-zhtu.onrender.com/health)
+- **GitHub repository:** [https://github.com/EJ-Molina/event-management-system](https://github.com/EJ-Molina/event-management-system)
 
-Update this section with the actual URLs after the GitHub repository is published and the Render service is deployed. The deployment setup is documented in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+The deployment configuration and operational notes are documented in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## 12. Troubleshooting
 
@@ -291,15 +293,5 @@ Update this section with the actual URLs after the GitHub repository is publishe
 
 ### Uploaded images disappear after deployment
 
-Uploaded event images are saved under `public/uploads/events/`. A production deployment needs persistent storage mounted at that path or an alternative persistent object-storage solution. See the deployment guide before configuring a production service.
+Uploaded event images are saved under `public/uploads/events/`. The current free Render service does not have a persistent disk, so local uploads can disappear after a restart or redeploy. To retain images, upgrade to a plan that supports a persistent disk and mount it at the matching path, or update the application to use persistent object storage. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) before relying on uploaded images.
 
-## 13. Project Status
-
-- Application implementation: **implemented**.
-- Automated test suite: **passed locally** with `npm test` on 2026-12-16.
-- GitHub publication: **not completed**; no remote is configured in this workspace.
-- Render deployment: **not completed**.
-- AES-256-GCM field encryption: **not implemented**.
-- Demonstration accounts: **not provisioned or verified**.
-
-This README is accurate for the current pre-deployment implementation. It must be updated after publication/deployment with the actual repository and Render URLs and any verified demonstration accounts. Do not describe the project as deployed or the README as deployment-final until those items have been completed.
